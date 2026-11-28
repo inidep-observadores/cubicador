@@ -27,6 +27,31 @@
     </button>
     <ExportImageDialog v-if="exportOpen" @pick="exportImage" @close="exportOpen = false" />
 
+    <!-- Vista previa: estimar la captura según el nivel de carga -->
+    <button
+      v-if="store.modelMode === 'solidoFinal'"
+      @click="toggleLevel"
+      title="Nivel de carga: volumen y captura según hasta dónde está lleno"
+      aria-label="Nivel de carga"
+      :aria-pressed="levelOpen"
+      class="absolute z-10 flex items-center justify-center rounded-full backdrop-blur border shadow-lg transition"
+      :class="[
+        layout.isCompact ? 'top-[6rem] right-2' : 'top-24 right-4',
+        layout.isTouch ? 'w-9 h-9' : 'w-8 h-8',
+        levelOpen ? 'bg-teal-600 border-teal-400 text-white' : 'bg-slate-900/80 border-slate-700 text-teal-300 hover:text-white hover:bg-slate-800'
+      ]"
+    >
+      <Rows3 class="w-4 h-4" />
+    </button>
+    <LevelPanel
+      v-if="levelOpen && store.modelMode === 'solidoFinal'"
+      v-model="level"
+      :geometry="solid"
+      @close="levelOpen = false"
+      class="absolute z-20 max-h-[calc(100%-1rem)] overflow-y-auto"
+      :class="layout.isPhone ? 'bottom-16 left-2 w-48' : (layout.isCompact ? 'top-2 right-[3.25rem] w-60' : 'top-4 right-14 w-60')"
+    />
+
     <!-- Medida en vivo mientras se estira -->
     <div
       v-if="stretchLabel"
@@ -93,7 +118,7 @@
     <!-- Cotas del bloque seleccionado: editables, solo las medidas de su figura.
          En el teléfono se editan desde el panel "Editar" -->
     <div
-      v-if="store.showDimensions && !store.measureMode && store.selectedBlock && selectedDef && !layout.isPhone"
+      v-if="store.showDimensions && !store.measureMode && !(levelOpen && store.modelMode === 'solidoFinal') && store.selectedBlock && selectedDef && !layout.isPhone"
       class="absolute z-20 bg-slate-900/95 backdrop-blur border border-slate-800 rounded-xl shadow-lg font-mono text-xs text-slate-300 space-y-1"
       :class="layout.isCompact ? 'top-2 right-[3.25rem] p-2' : 'top-4 right-14 p-3'"
     >
@@ -283,12 +308,14 @@ import DecimalInput from './DecimalInput.vue'
 import { formatDecimal } from '../services/decimal'
 import ModelModeToggle from './ModelModeToggle.vue'
 import { layout, openManual } from '../services/layout'
-import { Compass, Move3d, Magnet, RotateCw, MoveDiagonal, CircleHelp, ChevronDown, FlipHorizontal2, X, BookOpen, PencilRuler, ImageDown } from 'lucide-vue-next'
+import { Compass, Move3d, Magnet, RotateCw, MoveDiagonal, CircleHelp, ChevronDown, FlipHorizontal2, X, BookOpen, PencilRuler, ImageDown, Rows3 } from 'lucide-vue-next'
 import { getHandles, singleAxisHandles, supportsStretch, dragDistance, resolveStretch } from '../services/stretch'
 import { EJES_ESPEJO } from '../services/mirror'
 import { autoDimensions, manualDimension, toScreenShapes, snapPoint, findCorners, boundsOf } from '../services/dimensions'
 import DimensionOverlay from './DimensionOverlay.vue'
 import MeasurePanel from './MeasurePanel.vue'
+import LevelPanel from './LevelPanel.vue'
+import { verticalRange, sectionAt } from '../services/nivel'
 
 const store = useEditorStore()
 const containerRef = ref(null)
@@ -347,6 +374,11 @@ let scene, camera, renderer, orbitControls, transformControls, resizeObserver
 // Piso y ejes; la imagen con fondo claro usa los suyos
 let screenDecor, lightDecor
 const exportOpen = ref(false)
+// Nivel de carga: panel abierto, altura sobre el fondo (null = lleno) y sólido actual
+const levelOpen = ref(false)
+const level = ref(null)
+const solid = shallowRef(null) // { positions, index }
+const levelGroup = new THREE.Group()
 const blockMeshGroup = new THREE.Group()
 const csgMeshGroup = new THREE.Group()
 const edgesGroup = new THREE.Group()
@@ -585,6 +617,8 @@ function clearGroup(group) {
 function clearScene() {
   clearGroup(blockMeshGroup)
   clearGroup(csgMeshGroup)
+  disposeLevel()
+  solid.value = null
   clearGroup(edgesGroup)
   selectedParts = null
   dimensionTarget = null
@@ -613,6 +647,10 @@ async function confirmDeleteBlock(bloque) {
 function onKeyDown(e) {
   // Con un diálogo abierto, el teclado es del diálogo
   if (dialogState.open || store.recordForm || layout.manualOpen || exportOpen.value) return
+  if (e.key === 'Escape' && levelOpen.value) {
+    levelOpen.value = false
+    return
+  }
   // Mientras se escribe en un campo, el teclado es del campo (incluido su propio Ctrl+Z)
   if (isEditable(e.target)) return
 
@@ -684,11 +722,13 @@ function initThree() {
   renderer = new THREE.WebGLRenderer({
     canvas,
     antialias: true,
+    stencil: true, // para la tapa del nivel de carga
     powerPreference: 'high-performance'
   })
   renderer.setSize(width, height)
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
   renderer.shadowMap.enabled = true
+  renderer.localClippingEnabled = true // para mostrar solo lo que queda bajo el nivel de carga
   renderer.shadowMap.type = THREE.PCFSoftShadowMap
 
   // 4. Luces
@@ -713,6 +753,7 @@ function initThree() {
   // Grupos
   scene.add(blockMeshGroup)
   scene.add(csgMeshGroup)
+  scene.add(levelGroup)
   scene.add(edgesGroup)
   scene.add(handlesGroup)
   scene.add(faceHighlightGroup)
@@ -896,10 +937,114 @@ function renderComposite() {
 
       // Las cotas automáticas son las del pozo completo
       dimensionTarget = { geometry: res.geometry, object: mesh }
+      solid.value = {
+        positions: res.geometry.attributes.position.array,
+        index: res.geometry.index?.array ?? null
+      }
     }
+    renderLevel()
     requestRender()
   })
 }
+
+// ---------------------------------------------------------------------------
+// Nivel de carga
+// ---------------------------------------------------------------------------
+const levelPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0) // se ve lo que está debajo
+
+/**
+ * Con el panel abierto el pozo queda traslúcido y lo ocupado, macizo hasta el
+ * nivel: las paredes recortadas y una tapa plana a la altura de la carga.
+ */
+function renderLevel() {
+  disposeLevel()
+  const mesh = csgMeshGroup.children[0]
+  if (!mesh) return requestRender()
+  const active = levelOpen.value && store.modelMode === 'solidoFinal' && solid.value
+  mesh.material = active ? ghostMaterial() : compositeMaterial(store.viewMode)
+  if (!active) return requestRender()
+
+  const { min, max } = verticalRange(solid.value)
+  const height = Math.min(level.value ?? max - min, max - min)
+  if (height <= 0) return requestRender()
+  const y = min + height
+  // Un pelo por encima: lleno del todo no debe recortar la cara de arriba
+  levelPlane.constant = y + 1e-4
+
+  const walls = new THREE.Mesh(mesh.geometry,
+    new THREE.MeshLambertMaterial({ color: 0x14b8a6, clippingPlanes: [levelPlane] }))
+  levelGroup.add(walls, ...levelCap(mesh.geometry, y))
+  const outline = new THREE.BufferGeometry().setFromPoints(
+    sectionAt(solid.value, y - 1e-4).map(p => new THREE.Vector3(...p))
+  )
+  const line = new THREE.LineSegments(outline, new THREE.LineBasicMaterial({ color: 0xccfbf1 }))
+  line.userData.ownGeometry = true
+  levelGroup.add(line)
+  requestRender()
+}
+
+/**
+ * Tapa del corte con la plantilla (stencil): se cuentan las caras traseras y
+ * delanteras que quedan bajo el nivel; donde no se compensan se está mirando
+ * dentro del sólido, y ahí se pinta un plano a la altura de la carga. Respeta
+ * los huecos de las piezas que restan sin tener que triangular el contorno.
+ */
+function levelCap(geometry, y) {
+  const counters = [
+    [THREE.BackSide, THREE.IncrementWrapStencilOp],
+    [THREE.FrontSide, THREE.DecrementWrapStencilOp]
+  ].map(([side, op]) => {
+    const counter = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({
+      side, clippingPlanes: [levelPlane], colorWrite: false, depthWrite: false, depthTest: false,
+      stencilWrite: true, stencilFunc: THREE.AlwaysStencilFunc,
+      stencilFail: op, stencilZFail: op, stencilZPass: op
+    }))
+    counter.renderOrder = 1
+    return counter
+  })
+
+  geometry.computeBoundingBox()
+  const box = geometry.boundingBox
+  const size = box.getSize(new THREE.Vector3())
+  const center = box.getCenter(new THREE.Vector3())
+  const cap = new THREE.Mesh(
+    new THREE.PlaneGeometry(size.x * 1.1, size.z * 1.1).rotateX(-Math.PI / 2),
+    new THREE.MeshBasicMaterial({
+      color: 0x5eead4, side: THREE.DoubleSide,
+      stencilWrite: true, stencilRef: 0, stencilFunc: THREE.NotEqualStencilFunc,
+      stencilFail: THREE.ReplaceStencilOp, stencilZFail: THREE.ReplaceStencilOp, stencilZPass: THREE.ReplaceStencilOp
+    })
+  )
+  cap.position.set(center.x, y, center.z)
+  cap.renderOrder = 2
+  cap.userData.ownGeometry = true
+  return [...counters, cap]
+}
+
+/** Las geometrías del sólido son compartidas: solo se liberan las propias. */
+function disposeLevel() {
+  for (const child of [...levelGroup.children]) {
+    if (child.userData.ownGeometry) child.geometry.dispose()
+    child.material.dispose()
+    levelGroup.remove(child)
+  }
+}
+
+function ghostMaterial() {
+  return sharedMaterial('nivel|pozo', () => new THREE.MeshLambertMaterial({
+    color: 0x38bdf8, transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide
+  }))
+}
+
+function toggleLevel() {
+  levelOpen.value = !levelOpen.value
+  if (levelOpen.value) store.measureMode = false
+}
+
+watch([levelOpen, level], renderLevel)
+watch(() => store.selectedPozoId, () => { level.value = null })
+watch(() => store.modelMode, (mode) => { if (mode !== 'solidoFinal') levelOpen.value = false })
+watch(() => store.measureMode, (on) => { if (on) levelOpen.value = false })
 
 /** Modo edición: cada pieza por separado, con el gizmo en la seleccionada. */
 function renderEditMode() {
@@ -1373,7 +1518,8 @@ function snapshot(themeId, include) {
         for (const object of objects) {
           const original = object.material
           restore.push(() => { object.material = original })
-          object.material = material
+          // Con el nivel de carga a la vista, el pozo sigue traslúcido
+          object.material = levelOpen.value && objects === csgMeshGroup.children ? original : material
         }
       }
     }

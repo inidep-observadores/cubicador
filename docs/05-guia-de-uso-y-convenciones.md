@@ -80,6 +80,11 @@ La pieza seleccionada muestra tiradores (puntos ámbar) sobre las caras que se p
 - **Automáticas:** en Edición, las de la pieza seleccionada en sus propios ejes; en Vista previa, las del pozo completo. Totales por eje y, si hay de 2 a 6 tramos, la cadena de parciales entre esquinas (vértices donde se juntan tres o más caras; las superficies curvas no generan quiebres).
 - **Medir (`D`):** cota entre dos puntos, directa o proyectada sobre un eje, con imán a esquinas y aristas. Se guarda por pozo; no sigue a las piezas ni entra en deshacer.
 
+### Nivel de carga
+- Solo en Vista previa. Control vertical o valor en metros; se mide desde el fondo (punto más bajo del sólido) o desde arriba (punto más alto). La forma de medir se recuerda en `cubicacion_nivel_referencia`; el nivel no se guarda en la base.
+- El volumen se calcula sobre la malla del sólido final, cortada por un plano horizontal (`src/services/nivel.js`). Supone la carga pareja, sin escora ni asiento.
+- La imagen exportada incluye el nivel si el panel está abierto.
+
 ### Exportar imagen (PNG)
 - Solo en Vista previa. Misma cámara, estilo y cotas que en pantalla; sin paneles ni botones. Fondo claro u oscuro (colores en `exportImage.js`).
 - Piso y ejes son opcionales (se recuerda en `cubicacion_imagen` de localStorage).

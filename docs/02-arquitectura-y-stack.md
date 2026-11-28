@@ -174,6 +174,8 @@ cubicador/
 │   │   ├── DimensionOverlay.vue # Cotas dibujadas sobre el visor (SVG)
 │   │   ├── ExportImageDialog.vue # Elegir el fondo antes de exportar el PNG
 │   │   ├── FactorCalculator.vue # Factor de captura a partir de kg y m³
+│   │   ├── LevelPanel.vue       # Nivel de carga: volumen y captura parciales
+│   │   ├── VerticalSlider.vue   # Control deslizante vertical
 │   │   ├── MeasurePanel.vue     # Panel de la herramienta Medir
 │   │   ├── ModelModeToggle.vue  # Edición / Vista previa
 │   │   ├── MoreMenu.vue         # Menú "Más" del modo compacto
@@ -198,6 +200,7 @@ cubicador/
 │   │   ├── pwaUpdate.js         # Actualización automática de la app
 │   │   ├── respaldo.js          # Archivos .cubi: firma, comprobaciones y actualización
 │   │   ├── migrations.js        # Validación y versionado del esquema
+│   │   ├── nivel.js             # Volumen bajo un plano horizontal
 │   │   ├── schema.js            # Tablas y datos de ejemplo
 │   │   ├── slug.js              # Anclas del manual, compartidas con el PDF
 │   │   ├── stretch.js           # Modo Estirar: tiradores por figura, imán y medidas

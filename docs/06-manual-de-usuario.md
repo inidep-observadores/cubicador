@@ -527,6 +527,27 @@ Al lado del título del volumen puede aparecer una etiqueta:
 ![Estilo Rayos X: la caja transparente deja ver la columna y la rampa que restan](img/manual/rayos-x.webp)
 
 
+### Nivel de carga: pozo lleno en parte
+
+Cuando el pozo no está lleno, la app calcula cuánta captura hay según hasta dónde llega la carga.
+
+1. Pasá a **Vista previa**.
+2. Tocá el botón **Nivel de carga** (verde azulado, con franjas), debajo del botón de exportar imagen.
+3. Elegí cómo medir:
+   - **Desde abajo:** la altura de la carga, medida desde el fondo del pozo.
+   - **Desde arriba:** lo que **falta para llenar**, medido desde la parte más alta del pozo hasta la carga.
+4. Subí o bajá el **control vertical**, o escribí la medida exacta en metros.
+
+La app pinta la parte ocupada en el pozo y muestra el **volumen ocupado**, qué porcentaje del pozo representa y la **captura estimada** (con el factor del buque). Recuerda si preferís medir desde abajo o desde arriba.
+
+![Panel Nivel de carga con el control vertical y el pozo lleno hasta la mitad](img/manual/nivel-carga.webp)
+
+
+El volumen sale de la forma real del pozo: con fondos inclinados, columnas o rampas, **la mitad de la altura no es la mitad de la captura**.
+
+> El cálculo supone una carga **pareja y horizontal**. Si quedó amontonada, medí en varios puntos y usá el promedio. No tiene en cuenta la escora ni el asiento del buque.
+
+
 ---
 
 ## 10. Deshacer y atajos de teclado
@@ -654,6 +675,7 @@ Si fue una pieza, usá **Deshacer**. Si fue un buque o un pozo, recuperalo desde
 | **Cubicación** | Cálculo del volumen de un espacio |
 | **Factor de captura** | Toneladas de captura por metro cúbico de pozo (t/m³) |
 | **Pieza** | Cada figura que forma el modelo del pozo |
+| **Nivel de carga** | Altura hasta la que está lleno el pozo, medida desde el fondo o desde arriba |
 | **Sumar / Restar** | Rol de una pieza: agrega espacio al pozo o lo quita |
 | **Fijar** | Proteger una pieza para que no se mueva ni cambie de medidas |
 | **Espejo** | Invertir una pieza sobre un eje, sin moverla de lugar |
