@@ -1,4 +1,4 @@
 {
-  "mantenimiento": false,
-  "mensaje": ""
+  "mantenimiento": true,
+  "mensaje": "Esta app se encuentra en mantenimiento. Volvé más tarde, por favor."
 }
