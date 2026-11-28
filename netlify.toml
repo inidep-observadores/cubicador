@@ -1,0 +1,5 @@
+# El estado de la app (mantenimiento) se tiene que leer siempre del servidor
+[[headers]]
+  for = "/estado.json"
+  [headers.values]
+    Cache-Control = "no-store"

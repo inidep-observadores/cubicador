@@ -1,8 +1,11 @@
 <template>
   <!-- 100dvh: en el teléfono descuenta la barra de direcciones del navegador -->
   <div class="h-[100dvh] w-full flex flex-col bg-slate-950 select-none overflow-hidden font-sans pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
+    <!-- En mantenimiento no se monta nada de la app (ni sus atajos de teclado) -->
+    <MaintenanceScreen v-if="mantenimiento.visible" />
+
     <!-- Pantalla de carga mientras se monta SQLite WASM -->
-    <div v-if="store.isLoading" class="fixed inset-0 z-50 bg-slate-950 flex flex-col items-center justify-center space-y-4">
+    <div v-else-if="store.isLoading" class="fixed inset-0 z-50 bg-slate-950 flex flex-col items-center justify-center space-y-4">
       <div class="relative w-16 h-16">
         <div class="absolute inset-0 rounded-full border-4 border-sky-500/20 animate-ping"></div>
         <div class="w-16 h-16 rounded-full border-4 border-sky-500 border-t-transparent animate-spin"></div>
@@ -116,10 +119,10 @@
     </div>
 
     <!-- Alta y edición de buques y pozos -->
-    <RecordForm />
+    <RecordForm v-if="!mantenimiento.visible" />
 
     <!-- Diálogos de confirmación y avisos -->
-    <ManualDialog />
+    <ManualDialog v-if="!mantenimiento.visible" />
     <AppDialog />
   </div>
 </template>
@@ -131,6 +134,8 @@ import { useEditorStore } from './stores/editorStore'
 import { layout, openPanel, closePanel } from './services/layout'
 import { dialogState } from './services/dialog'
 import { appUpdate, setupAutoUpdate } from './services/pwaUpdate'
+import { mantenimiento, setupMantenimiento } from './services/mantenimiento'
+import MaintenanceScreen from './components/MaintenanceScreen.vue'
 import PanelSheet from './components/PanelSheet.vue'
 import BottomNav from './components/BottomNav.vue'
 import MoreMenu from './components/MoreMenu.vue'
@@ -151,6 +156,12 @@ const inspectorTitle = computed(() => store.selectedBlock ? `Editar: ${store.sel
 setupAutoUpdate({
   isIdle: () => !store.isLoading && !dialogState.open && !store.recordForm,
   beforeReload: () => store.flushPendingSave()
+})
+
+// Mantenimiento: se puede desactivar la app publicando public/estado.json
+setupMantenimiento({
+  isIdle: () => !store.isLoading && !dialogState.open && !store.recordForm,
+  beforeBlock: () => store.flushPendingSave()
 })
 
 // Guardar lo pendiente antes de que la pestaña se cierre o pase a segundo plano

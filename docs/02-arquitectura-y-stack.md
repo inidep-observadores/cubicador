@@ -164,6 +164,7 @@ cubicador/
 ├── scripts/
 │   ├── capturas-manual.mjs      # npm run capturas
 │   ├── generar-iconos.mjs       # npm run icons
+│   ├── mantenimiento.mjs        # npm run mantenimiento
 │   └── manual-pdf/              # npm run manual:pdf (generador, estilos y huella)
 ├── src/
 │   ├── components/
@@ -174,6 +175,7 @@ cubicador/
 │   │   ├── DimensionOverlay.vue # Cotas dibujadas sobre el visor (SVG)
 │   │   ├── ExportImageDialog.vue # Elegir el fondo antes de exportar el PNG
 │   │   ├── FactorCalculator.vue # Factor de captura a partir de kg y m³
+│   │   ├── MaintenanceScreen.vue # Aviso de mantenimiento
 │   │   ├── LevelPanel.vue       # Nivel de carga: volumen y captura parciales
 │   │   ├── CalibrationDialog.vue # Tabla de calibración imprimible
 │   │   ├── VerticalSlider.vue   # Control deslizante vertical
@@ -201,6 +203,8 @@ cubicador/
 │   │   ├── layout.js            # Tamaño de pantalla y panel abierto (diseño adaptable)
 │   │   ├── pwaUpdate.js         # Actualización automática de la app
 │   │   ├── respaldo.js          # Archivos .cubi: firma, comprobaciones y actualización
+│   │   ├── mantenimiento.js     # Consulta estado.json y muestra el aviso
+│   │   ├── estadoApp.js         # Formato de public/estado.json
 │   │   ├── migrations.js        # Validación y versionado del esquema
 │   │   ├── nivel.js             # Volumen bajo un plano horizontal
 │   │   ├── schema.js            # Tablas y datos de ejemplo
@@ -223,6 +227,23 @@ cubicador/
 ---
 
 ## 8. Publicación
+
+### Modo mantenimiento
+
+La app se publica en Netlify con despliegue automático desde GitHub. Para desactivarla por un tiempo:
+
+```powershell
+npm run mantenimiento -- activar "Estamos haciendo mejoras. Vuelva el lunes, por favor."
+```
+
+Después, commit de `public/estado.json` y push. Para reactivarla, `npm run mantenimiento -- desactivar`, commit y push. Sin mensaje se usa el habitual, y `npm run mantenimiento` muestra el estado actual. El archivo también se puede editar desde la web de GitHub (`"mantenimiento": true` y el `"mensaje"`).
+
+- La app lee `estado.json` del servidor al abrir, al volver a ella, al reconectar y cada 5 minutos. `netlify.toml` evita que quede en caché y el service worker no lo precarga.
+- Con la app abierta, el aviso espera a que no haya formularios ni campos en edición, y guarda lo pendiente.
+- Sin conexión vale lo último que se vio: no se puede bloquear un equipo que no se conecta, y uno que ya vio el aviso sigue sin entrar hasta conectarse.
+- Un archivo ilegible o ausente no cambia nada.
+- No es una medida de seguridad: solo impide el uso normal.
+- La versión con esta función tiene que haber llegado a un equipo para que le haga efecto.
 
 ### PDF del manual
 - `docs/manual-de-usuario.pdf` se genera con `npm run manual:pdf` desde `docs/06-manual-de-usuario.md`, con Chrome o Edge instalados (131 o posterior). La app lo ofrece en el botón **PDF** del manual y lo guarda para usarlo sin conexión.

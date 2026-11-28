@@ -10,7 +10,8 @@
     "test": "node --test tests/*.test.js",
     "icons": "node scripts/generar-iconos.mjs",
     "capturas": "node scripts/capturas-manual.mjs",
-    "manual:pdf": "node scripts/manual-pdf/generar.mjs"
+    "manual:pdf": "node scripts/manual-pdf/generar.mjs",
+    "mantenimiento": "node scripts/mantenimiento.mjs"
   },
   "dependencies": {
     "@sqlite.org/sqlite-wasm": "^3.54.1-build1",

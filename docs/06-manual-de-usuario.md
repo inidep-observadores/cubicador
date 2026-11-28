@@ -670,6 +670,9 @@ Elegiste otro tipo de archivo. Buscá el que termina en `.cubi`.
 **Al restaurar dice "El archivo está dañado o incompleto".**
 La copia o la descarga quedó a medias. Volvé a copiar el archivo desde el origen, o usá otro respaldo.
 
+**Aparece la pantalla "En mantenimiento".**
+La app fue desactivada por un tiempo; el mensaje dice por qué o hasta cuándo. Tus datos siguen en el equipo y podés guardarlos con **Exportar respaldo**. Cuando se reactive, tocá **Reintentar** (hace falta conexión a internet).
+
 **Borré algo por error.**
 Si fue una pieza, usá **Deshacer**. Si fue un buque o un pozo, recuperalo desde las **copias automáticas** (menú de respaldos → **Restaurar**).
 
