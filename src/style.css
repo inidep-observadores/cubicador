@@ -66,6 +66,9 @@ html, body, #app {
   .manual-content hr {
     @apply hidden;
   }
+  mark.manual-hit {
+    @apply bg-amber-300 text-slate-900 rounded-sm;
+  }
   .manual-content img {
     @apply block max-w-full h-auto mx-auto my-4 rounded-lg border border-slate-700 shadow-lg;
   }

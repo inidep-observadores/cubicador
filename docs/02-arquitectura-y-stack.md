@@ -189,6 +189,7 @@ cubicador/
 │   │   ├── Toolbar.vue          # Volumen, captura, modos, respaldos e instalación
 │   │   └── Viewport3D.vue       # Escenario Three.js, cámaras y gizmos
 │   ├── services/
+│   │   ├── buscarManual.js      # Búsqueda dentro del manual
 │   │   ├── calibracion.js       # Filas de la tabla de calibración
 │   │   ├── csgClient.js         # Acceso al cálculo 3D (worker + caché)
 │   │   ├── csgCompute.js        # Cálculo booleano como datos transferibles
