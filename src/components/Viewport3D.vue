@@ -48,9 +48,12 @@
       v-model="level"
       :geometry="solid"
       @close="levelOpen = false"
+      @table="tableOpen = true"
       class="absolute z-20 max-h-[calc(100%-1rem)] overflow-y-auto"
       :class="layout.isPhone ? 'bottom-16 left-2 w-48' : (layout.isCompact ? 'top-2 right-[3.25rem] w-60' : 'top-4 right-14 w-60')"
     />
+
+    <CalibrationDialog v-if="tableOpen && solid" :geometry="solid" @close="tableOpen = false" />
 
     <!-- Medida en vivo mientras se estira -->
     <div
@@ -315,6 +318,7 @@ import { autoDimensions, manualDimension, toScreenShapes, snapPoint, findCorners
 import DimensionOverlay from './DimensionOverlay.vue'
 import MeasurePanel from './MeasurePanel.vue'
 import LevelPanel from './LevelPanel.vue'
+import CalibrationDialog from './CalibrationDialog.vue'
 import { verticalRange, sectionAt } from '../services/nivel'
 
 const store = useEditorStore()
@@ -376,6 +380,7 @@ let screenDecor, lightDecor
 const exportOpen = ref(false)
 // Nivel de carga: panel abierto, altura sobre el fondo (null = lleno) y sólido actual
 const levelOpen = ref(false)
+const tableOpen = ref(false) // tabla de calibración
 const level = ref(null)
 const solid = shallowRef(null) // { positions, index }
 const levelGroup = new THREE.Group()
@@ -646,7 +651,7 @@ async function confirmDeleteBlock(bloque) {
 
 function onKeyDown(e) {
   // Con un diálogo abierto, el teclado es del diálogo
-  if (dialogState.open || store.recordForm || layout.manualOpen || exportOpen.value) return
+  if (dialogState.open || store.recordForm || layout.manualOpen || exportOpen.value || tableOpen.value) return
   if (e.key === 'Escape' && levelOpen.value) {
     levelOpen.value = false
     return
@@ -1044,6 +1049,8 @@ function toggleLevel() {
 watch([levelOpen, level], renderLevel)
 watch(() => store.selectedPozoId, () => { level.value = null })
 watch(() => store.modelMode, (mode) => { if (mode !== 'solidoFinal') levelOpen.value = false })
+// La tabla no sobrevive al panel ni a un cambio de pozo
+watch([levelOpen, () => store.selectedPozoId], () => { tableOpen.value = false })
 watch(() => store.measureMode, (on) => { if (on) levelOpen.value = false })
 
 /** Modo edición: cada pieza por separado, con el gizmo en la seleccionada. */

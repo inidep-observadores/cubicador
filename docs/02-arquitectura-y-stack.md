@@ -175,6 +175,7 @@ cubicador/
 │   │   ├── ExportImageDialog.vue # Elegir el fondo antes de exportar el PNG
 │   │   ├── FactorCalculator.vue # Factor de captura a partir de kg y m³
 │   │   ├── LevelPanel.vue       # Nivel de carga: volumen y captura parciales
+│   │   ├── CalibrationDialog.vue # Tabla de calibración imprimible
 │   │   ├── VerticalSlider.vue   # Control deslizante vertical
 │   │   ├── MeasurePanel.vue     # Panel de la herramienta Medir
 │   │   ├── ModelModeToggle.vue  # Edición / Vista previa
@@ -186,6 +187,7 @@ cubicador/
 │   │   ├── Toolbar.vue          # Volumen, captura, modos, respaldos e instalación
 │   │   └── Viewport3D.vue       # Escenario Three.js, cámaras y gizmos
 │   ├── services/
+│   │   ├── calibracion.js       # Filas de la tabla de calibración
 │   │   ├── csgClient.js         # Acceso al cálculo 3D (worker + caché)
 │   │   ├── csgCompute.js        # Cálculo booleano como datos transferibles
 │   │   ├── csgService.js        # Operaciones booleanas BSP, volumen y snap

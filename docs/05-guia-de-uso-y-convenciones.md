@@ -84,6 +84,7 @@ La pieza seleccionada muestra tiradores (puntos ámbar) sobre las caras que se p
 - Solo en Vista previa. Control vertical o valor en metros; se mide desde el fondo (punto más bajo del sólido) o desde arriba (punto más alto). La forma de medir se recuerda en `cubicacion_nivel_referencia`; el nivel no se guarda en la base.
 - El volumen se calcula sobre la malla del sólido final, cortada por un plano horizontal (`src/services/nivel.js`). Supone la carga pareja, sin escora ni asiento.
 - La imagen exportada incluye el nivel si el panel está abierto.
+- **Tabla de calibración:** desde el panel; filas cada 5, 10, 25 o 50 cm (se recuerda en `cubicacion_calibracion_paso`). Se imprime con el diálogo del navegador, que también permite guardarla como PDF; el nombre sugerido lleva buque, pozo y fecha.
 
 ### Exportar imagen (PNG)
 - Solo en Vista previa. Misma cámara, estilo y cotas que en pantalla; sin paneles ni botones. Fondo claro u oscuro (colores en `exportImage.js`).

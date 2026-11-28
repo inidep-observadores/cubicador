@@ -69,13 +69,23 @@
 
       <p v-if="!store.volumenEsReal" class="text-[11px] text-amber-300">⚠ El volumen del pozo es aproximado: este valor también.</p>
       <p v-else-if="!layout.isShort && !layout.isPhone" class="text-[10px] text-slate-500">Carga pareja y horizontal.</p>
+
+      <button
+        type="button"
+        @click="emit('table')"
+        class="w-full flex items-center justify-center gap-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium transition"
+        :class="layout.isTouch ? 'py-2' : 'py-1.5'"
+      >
+        <Table2 class="w-3.5 h-3.5 text-teal-300" />
+        Tabla de calibración
+      </button>
     </template>
   </div>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue'
-import { X } from 'lucide-vue-next'
+import { X, Table2 } from 'lucide-vue-next'
 import { useEditorStore } from '../stores/editorStore'
 import { layout } from '../services/layout'
 import { formatDecimal } from '../services/decimal'
@@ -89,7 +99,7 @@ const props = defineProps({
   // Altura de la carga sobre el fondo, en metros; null = lleno
   modelValue: { type: Number, default: null }
 })
-const emit = defineEmits(['update:modelValue', 'close'])
+const emit = defineEmits(['update:modelValue', 'close', 'table'])
 
 const store = useEditorStore()
 

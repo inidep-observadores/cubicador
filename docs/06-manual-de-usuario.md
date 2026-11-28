@@ -547,6 +547,20 @@ El volumen sale de la forma real del pozo: con fondos inclinados, columnas o ram
 
 > El cálculo supone una carga **pareja y horizontal**. Si quedó amontonada, medí en varios puntos y usá el promedio. No tiene en cuenta la escora ni el asiento del buque.
 
+### Tabla de calibración para imprimir
+
+Para consultar a bordo sin la app: una tabla con el volumen y la captura según el nivel de cada pozo.
+
+1. En el panel **Nivel de carga**, tocá **Tabla de calibración**.
+2. Elegí cada cuántos centímetros querés una fila: **5, 10, 25 o 50 cm**.
+3. Tocá **Imprimir o guardar PDF**. En la ventana de impresión podés elegir una impresora o **Guardar como PDF**.
+
+<img src="img/manual/tabla-calibracion.webp" alt="Tabla de calibración con las columnas Altura, Falta, Volumen, Captura y Lleno" width="380">
+
+Cada fila tiene las **dos formas de medir** (la altura desde abajo y lo que falta para llenar), así la misma hoja sirve para ambas. La hoja lleva el buque, el pozo, el factor y la fecha.
+
+> La tabla es una **foto del pozo en ese momento**. Si cambiás una pieza o el factor del buque, volvé a imprimirla.
+
 
 ---
 
