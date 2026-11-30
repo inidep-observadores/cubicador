@@ -46,11 +46,12 @@
     <LevelPanel
       v-if="levelOpen && store.modelMode === 'solidoFinal'"
       v-model="level"
+      v-model:tilt="tilt"
       :geometry="solid"
       @close="levelOpen = false"
       @table="tableOpen = true"
       class="absolute z-20 max-h-[calc(100%-1rem)] overflow-y-auto"
-      :class="layout.isPhone ? 'bottom-16 left-2 w-48' : (layout.isCompact ? 'top-2 right-[3.25rem] w-60' : 'top-4 right-14 w-60')"
+      :class="layout.isShort ? 'top-2 right-[3.25rem] w-[26rem] max-w-[calc(100%-4rem)]' : (layout.isPhone ? 'bottom-16 left-2 w-48' : (layout.isCompact ? 'top-2 right-[3.25rem] w-60' : 'top-4 right-14 w-60'))"
     />
 
     <CalibrationDialog v-if="tableOpen && solid" :geometry="solid" @close="tableOpen = false" />
@@ -319,7 +320,7 @@ import DimensionOverlay from './DimensionOverlay.vue'
 import MeasurePanel from './MeasurePanel.vue'
 import LevelPanel from './LevelPanel.vue'
 import CalibrationDialog from './CalibrationDialog.vue'
-import { verticalRange, sectionAt } from '../services/nivel'
+import { verticalRange, tiltPlane, cargoOutline } from '../services/nivel'
 
 const store = useEditorStore()
 const containerRef = ref(null)
@@ -382,6 +383,7 @@ const exportOpen = ref(false)
 const levelOpen = ref(false)
 const tableOpen = ref(false) // tabla de calibración
 const level = ref(null)
+const tilt = ref(0) // inclinación de la carga, en grados
 const solid = shallowRef(null) // { positions, index }
 const levelGroup = new THREE.Group()
 const blockMeshGroup = new THREE.Group()
@@ -959,7 +961,8 @@ const levelPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0) // se ve lo q
 
 /**
  * Con el panel abierto el pozo queda traslúcido y lo ocupado, macizo hasta el
- * nivel: las paredes recortadas y una tapa plana a la altura de la carga.
+ * nivel: las paredes recortadas y una tapa plana (quizás inclinada) donde
+ * termina la carga.
  */
 function renderLevel() {
   disposeLevel()
@@ -973,14 +976,18 @@ function renderLevel() {
   const height = Math.min(level.value ?? max - min, max - min)
   if (height <= 0) return requestRender()
   const y = min + height
-  // Un pelo por encima: lleno del todo no debe recortar la cara de arriba
-  levelPlane.constant = y + 1e-4
+  // Se ve lo que cumple y <= alto + pendiente · (x − x0). Un pelo por encima:
+  // lleno del todo no debe recortar la cara de arriba
+  const surface = tiltPlane(solid.value, tilt.value)
+  const norm = Math.hypot(surface.slope, 1)
+  levelPlane.normal.set(surface.slope / norm, -1 / norm, 0)
+  levelPlane.constant = (y - surface.slope * surface.x0 + 1e-4) / norm
 
   const walls = new THREE.Mesh(mesh.geometry,
     new THREE.MeshLambertMaterial({ color: 0x14b8a6, clippingPlanes: [levelPlane] }))
-  levelGroup.add(walls, ...levelCap(mesh.geometry, y))
+  levelGroup.add(walls, ...levelCap(mesh.geometry, y, surface))
   const outline = new THREE.BufferGeometry().setFromPoints(
-    sectionAt(solid.value, y - 1e-4).map(p => new THREE.Vector3(...p))
+    cargoOutline(solid.value, y - 1e-4, tilt.value).map(p => new THREE.Vector3(...p))
   )
   const line = new THREE.LineSegments(outline, new THREE.LineBasicMaterial({ color: 0xccfbf1 }))
   line.userData.ownGeometry = true
@@ -994,7 +1001,7 @@ function renderLevel() {
  * dentro del sólido, y ahí se pinta un plano a la altura de la carga. Respeta
  * los huecos de las piezas que restan sin tener que triangular el contorno.
  */
-function levelCap(geometry, y) {
+function levelCap(geometry, y, surface) {
   const counters = [
     [THREE.BackSide, THREE.IncrementWrapStencilOp],
     [THREE.FrontSide, THREE.DecrementWrapStencilOp]
@@ -1012,15 +1019,18 @@ function levelCap(geometry, y) {
   const box = geometry.boundingBox
   const size = box.getSize(new THREE.Vector3())
   const center = box.getCenter(new THREE.Vector3())
+  // Inclinado, el plano tiene que ser más largo para cubrir el mismo largo del pozo
   const cap = new THREE.Mesh(
-    new THREE.PlaneGeometry(size.x * 1.1, size.z * 1.1).rotateX(-Math.PI / 2),
+    new THREE.PlaneGeometry(size.x * 1.1 * Math.hypot(surface.slope, 1), size.z * 1.1)
+      .rotateX(-Math.PI / 2)
+      .rotateZ(Math.atan(surface.slope)),
     new THREE.MeshBasicMaterial({
       color: 0x5eead4, side: THREE.DoubleSide,
       stencilWrite: true, stencilRef: 0, stencilFunc: THREE.NotEqualStencilFunc,
       stencilFail: THREE.ReplaceStencilOp, stencilZFail: THREE.ReplaceStencilOp, stencilZPass: THREE.ReplaceStencilOp
     })
   )
-  cap.position.set(center.x, y, center.z)
+  cap.position.set(center.x, y + surface.slope * (center.x - surface.x0), center.z)
   cap.renderOrder = 2
   cap.userData.ownGeometry = true
   return [...counters, cap]
@@ -1046,8 +1056,11 @@ function toggleLevel() {
   if (levelOpen.value) store.measureMode = false
 }
 
-watch([levelOpen, level], renderLevel)
-watch(() => store.selectedPozoId, () => { level.value = null })
+watch([levelOpen, level, tilt], renderLevel)
+watch(() => store.selectedPozoId, () => {
+  level.value = null
+  tilt.value = 0
+})
 watch(() => store.modelMode, (mode) => { if (mode !== 'solidoFinal') levelOpen.value = false })
 // La tabla no sobrevive al panel ni a un cambio de pozo
 watch([levelOpen, () => store.selectedPozoId], () => { tableOpen.value = false })

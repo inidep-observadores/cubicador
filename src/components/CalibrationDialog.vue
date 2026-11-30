@@ -50,6 +50,9 @@
                 <dd class="font-semibold">{{ d.value }}</dd>
               </div>
             </dl>
+            <p class="mb-2 border-2 border-slate-900 rounded px-2 py-1.5 text-xs font-bold">
+              Calculada para carga horizontal (0°). No contempla la inclinación de la carga.
+            </p>
             <p v-if="!store.volumenEsReal" class="text-xs font-semibold mb-2">
               ⚠ El volumen del pozo es aproximado: los valores de esta tabla también.
             </p>
@@ -59,7 +62,8 @@
                 <!-- Solo impreso: se repite en cada hoja, por si se separan -->
                 <tr class="hidden print:table-row">
                   <th :colspan="COLUMNS.length" class="border-0 pb-1 text-left font-semibold">
-                    {{ buque }} · {{ pozo }} · {{ formatDecimal(store.densidadEstiba / 1000) }} t/m³
+                    {{ buque }} · {{ pozo }} · {{ formatDecimal(store.densidadEstiba / 1000) }} t/m³ ·
+                    CARGA HORIZONTAL (0°), sin inclinación
                   </th>
                 </tr>
                 <tr>
@@ -78,7 +82,7 @@
             </table>
 
             <p class="text-[11px] text-slate-600 mt-3">
-              Carga pareja y horizontal, sin escora ni asiento. «Altura» se mide desde el punto más bajo del pozo y
+              Carga pareja y horizontal, sin inclinación, escora ni asiento. «Altura» se mide desde el punto más bajo del pozo y
               «Falta» desde el más alto. La captura se calcula con el factor indicado.
             </p>
           </div>

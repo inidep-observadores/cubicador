@@ -184,6 +184,8 @@ try {
     await page.keyboard.press('PageDown')
     await pausa(80)
   }
+  // Un poco inclinada, alta en popa
+  await page.$eval('#cargo-tilt', (el) => { el.value = '-12'; el.dispatchEvent(new Event('input', { bubbles: true })) })
   await page.evaluate(() => document.activeElement?.blur())
   await pausa(600)
   await recorte('nivel-carga', visor)

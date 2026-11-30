@@ -1,8 +1,8 @@
 {
-  "pdf": "3b632ecfc594d2be653841c71261904fc21a8454f18cab109a5ab4ac9f3a3456",
+  "pdf": "ce75f4019a8ebf9ee28baad0dc8b562c60bee63995c0c5a4bd136ea986ab22ab",
   "version": "1.0.0",
   "archivos": {
-    "docs/06-manual-de-usuario.md": "b4044506c445be0e0d7f0698fba654340f820b61dfb7c167a4b66e2ab5fc30e1",
+    "docs/06-manual-de-usuario.md": "1febd6f3abd829af7f99c1fc0c86a168c1f095a3e45a392e39181e0d49215c3b",
     "public/favicon.svg": "527062ed881e14f2938b592d755618c31fe282c4d174bf3bfd92039bfef2dbcb",
     "scripts/manual-pdf/estilos.css": "58fc40b9818ce2873eeb8c609716a550b4106b9c9dad76c8992a92b381bbb924",
     "scripts/manual-pdf/generar.mjs": "da6f043d1830981f413e207269c70e2677e2f1fddb072f6dfa608729567e7c27",
@@ -20,14 +20,14 @@
     "docs/img/manual/medir.webp": "3fec1481047decc72ecdfbcf234faa55972eae620fea902d71577ba4eebe1986",
     "docs/img/manual/modo-estirar.webp": "5b00ead6aa985a8d34ca520d78907acc66f837c17aa78cd803bb4294602005de",
     "docs/img/manual/modo-mover.webp": "3211039aa2ec9f11a9b48c80d07ebf4bfbe79a9cb2b019b0de255848726e7f00",
-    "docs/img/manual/nivel-carga.webp": "ae16fa8498adb9f2c0f9d9b5e74702832e6f556702c230e7b166fca46075286b",
+    "docs/img/manual/nivel-carga.webp": "deca5e438258e91c4469ded930a02c6a6329900da5115f0787004ee2534011a2",
     "docs/img/manual/paleta.webp": "a230891538eeb0356ae3988f174ef10690ab90a761f07697b11122579d18ea02",
     "docs/img/manual/pantalla-escritorio.webp": "60657b9db187e03660b90aecb899c3f266a94fcb8044e5bad130b0219a2b6f1c",
     "docs/img/manual/pantalla-telefono.webp": "3c974f8437e0b90dbc2a9d4a1f2ab88b73495de7c2e3334ed7dbee8d7016d15a",
     "docs/img/manual/rayos-x.webp": "d3698fa8e1055013a8e85ca901ccc52d5d73b6549fced4bffea10caa8d382a9d",
     "docs/img/manual/respaldos.webp": "417cc6b005e5e55ec4887b4aa53928763883085e0466b07412b14c04d76127ac",
     "docs/img/manual/sumar-restar.svg": "7a9997f5e32ab30c741ede630e611463c1ed5c2233e2e72e84eaf1c6547e7ef0",
-    "docs/img/manual/tabla-calibracion.webp": "3105ec86835b6e1a4aa89db1dd833d124f4e0eacd92f896a4192ef2f4193df6d",
+    "docs/img/manual/tabla-calibracion.webp": "fbb3b189b7cd9f7e6c921dd1d111ea06aaa0d44e1d3050e43fbc34973e467577",
     "docs/img/manual/ubicacion.svg": "723837df66eea2778f0329ffed46695a94b6b4d88a1a485eabd8d059c43b2437",
     "docs/img/manual/vista-previa.webp": "0dc3e9f2b4f8d3f5f73d9c562c9c39575f8195a2e656d0dbddf4f88a94fc0d12"
   }

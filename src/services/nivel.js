@@ -81,6 +81,49 @@ export function sectionAt(mesh, h) {
   return points
 }
 
+/** Inclinación máxima de la carga, en grados hacia cada lado. */
+export const MAX_TILT = 30
+
+/**
+ * Superficie de una carga inclinada a lo largo del buque (proa es +X):
+ * y = h + slope · (x − x0), donde h es su punto más alto.
+ *
+ * - angle < 0: el punto más alto está en popa y la carga baja hacia proa.
+ * - angle > 0: el punto más alto está en proa y la carga baja hacia popa.
+ *
+ * x0 es el extremo del pozo donde está ese punto: ahí pivota.
+ */
+export function tiltPlane({ positions }, angle) {
+  let x0 = angle > 0 ? -Infinity : Infinity
+  for (let i = 0; i < positions.length; i += 3) {
+    x0 = angle > 0 ? Math.max(x0, positions[i]) : Math.min(x0, positions[i])
+  }
+  return { slope: Math.tan(angle * Math.PI / 180), x0: Number.isFinite(x0) ? x0 : 0 }
+}
+
+/**
+ * Deforma la malla para que la superficie inclinada quede horizontal. Es un
+ * corte (shear): no cambia los volúmenes, así que el resto de las cuentas sirve
+ * igual para cargas inclinadas.
+ */
+export function shearLevel(mesh, { slope, x0 }) {
+  if (!slope) return mesh
+  const positions = Float64Array.from(mesh.positions)
+  for (let i = 0; i < positions.length; i += 3) positions[i + 1] -= slope * (positions[i] - x0)
+  return { positions, index: mesh.index }
+}
+
+/** Volumen de una carga cuyo punto más alto está en h, inclinada `angle` grados. */
+export function cargoVolume(mesh, h, angle = 0) {
+  return volumeBelow(shearLevel(mesh, tiltPlane(mesh, angle)), h)
+}
+
+/** Contorno de la superficie de la carga, para dibujarlo. */
+export function cargoOutline(mesh, h, angle = 0) {
+  const plane = tiltPlane(mesh, angle)
+  return sectionAt(shearLevel(mesh, plane), h).map(([x, y, z]) => [x, y + plane.slope * (x - plane.x0), z])
+}
+
 /**
  * Altura de la carga sobre el fondo, a partir de la medida tomada:
  * 'fondo' (cuánto hay) o 'arriba' (cuánto falta para llenar). La misma cuenta

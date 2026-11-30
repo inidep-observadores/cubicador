@@ -538,16 +538,30 @@ Cuando el pozo no está lleno, la app calcula cuánta captura hay según hasta d
 3. Elegí cómo medir:
    - **Desde abajo:** la altura de la carga, medida desde el fondo del pozo.
    - **Desde arriba:** lo que **falta para llenar**, medido desde la parte más alta del pozo hasta la carga.
-4. Subí o bajá el **control vertical**, o escribí la medida exacta en metros.
+4. Subí o bajá el **control vertical**, o escribí la medida exacta en metros. La medida es siempre la del **punto más alto de la carga**.
+5. Si la carga quedó en rampa, poné la **inclinación** con el control horizontal de abajo.
 
 La app pinta la parte ocupada en el pozo y muestra el **volumen ocupado**, qué porcentaje del pozo representa y la **captura estimada** (con el factor del buque). Recuerda si preferís medir desde abajo o desde arriba.
 
-![Panel Nivel de carga con el control vertical y el pozo lleno hasta la mitad](img/manual/nivel-carga.webp)
-
+![Panel Nivel de carga con la carga inclinada, más alta en popa](img/manual/nivel-carga.webp)
 
 El volumen sale de la forma real del pozo: con fondos inclinados, columnas o rampas, **la mitad de la altura no es la mitad de la captura**.
 
-> El cálculo supone una carga **pareja y horizontal**. Si quedó amontonada, medí en varios puntos y usá el promedio. No tiene en cuenta la escora ni el asiento del buque.
+#### Carga inclinada
+
+El pescado suele quedar amontonado del lado de la puerta de carga. El control **Inclinación** va de **−30° a +30°**, en pasos de 1°, y arranca en 0 (carga pareja):
+
+| Control | La carga es más alta en | Y baja hacia |
+| :--- | :--- | :--- |
+| A la **izquierda** (negativo) | **Popa** | Proa |
+| Al **centro** (0°) | Toda pareja | — |
+| A la **derecha** (positivo) | **Proa** | Popa |
+
+La altura que marca el control vertical se toma en el extremo más alto, y desde ahí baja la rampa. Por eso, **a igual altura, una carga inclinada tiene menos volumen** que una pareja. Si la rampa llega al fondo, el resto del pozo queda vacío. **Nivelar** vuelve a 0°.
+
+En el dibujo, la proa es el lado de la flecha roja (eje X). En la vista **Lateral**, la proa queda a la **izquierda** de la pantalla.
+
+> El cálculo supone una superficie **plana**, inclinada solo a lo largo. Si el montón es irregular, usá la inclinación promedio. No tiene en cuenta caídas hacia las bandas ni la escora o el asiento del buque. La inclinación no se guarda.
 
 ### Tabla de calibración para imprimir
 
@@ -560,6 +574,8 @@ Para consultar a bordo sin la app: una tabla con el volumen y la captura según 
 <img src="img/manual/tabla-calibracion.webp" alt="Tabla de calibración con las columnas Altura, Falta, Volumen, Captura y Lleno" width="380">
 
 Cada fila tiene las **dos formas de medir** (la altura desde abajo y lo que falta para llenar), así la misma hoja sirve para ambas. La hoja lleva el buque, el pozo, el factor y la fecha.
+
+> La tabla se calcula siempre para una **carga horizontal (0°)**, aunque hayas puesto una inclinación, y la hoja lo dice en cada página. Para una carga en rampa, usá el panel.
 
 > La tabla es una **foto del pozo en ese momento**. Si cambiás una pieza o el factor del buque, volvé a imprimirla.
 

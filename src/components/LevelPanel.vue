@@ -15,7 +15,9 @@
 
     <p v-if="!geometry" class="text-slate-400 py-2">El pozo se está calculando o no tiene volumen.</p>
 
-    <template v-else>
+    <!-- En pantallas bajas, en dos columnas: así la inclinación no queda escondida -->
+    <div v-else :class="layout.isShort ? 'grid grid-cols-2 gap-3 items-start' : 'space-y-2'">
+      <div class="space-y-2">
       <div class="grid grid-cols-2 gap-0.5 bg-slate-800 border border-slate-700 rounded-lg p-0.5" role="group" aria-label="Medir desde">
         <button
           v-for="r in REFERENCES"
@@ -50,7 +52,9 @@
               />
               <span class="text-slate-500">m</span>
             </span>
-            <span class="block text-[10px] text-slate-500">de {{ formatDecimal(round(depth)) }} m de alto</span>
+            <span class="block text-[10px] text-slate-500">
+              {{ tilt ? 'al punto más alto, en ' + (tilt < 0 ? 'popa' : 'proa') : 'de ' + formatDecimal(round(depth)) + ' m de alto' }}
+            </span>
           </label>
 
           <div aria-live="polite" class="space-y-1">
@@ -67,8 +71,42 @@
         </div>
       </div>
 
+      </div>
+      <div class="space-y-2">
+      <!-- Inclinación de la carga: el extremo más alto es el del lado del control -->
+      <div class="space-y-1" :class="{ 'border-t border-slate-800 pt-2': !layout.isShort }">
+        <div class="flex items-center justify-between gap-2">
+          <label for="cargo-tilt" class="text-[11px] text-slate-400">
+            Inclinación: <strong class="font-mono text-teal-300">{{ tilt > 0 ? '+' : '' }}{{ tilt }}°</strong>
+          </label>
+          <button
+            type="button"
+            @click="emit('update:tilt', 0)"
+            :disabled="!tilt"
+            class="text-[11px] font-medium text-sky-400 hover:text-sky-300 disabled:text-slate-600 transition"
+            :class="layout.isTouch ? 'py-1.5 px-1' : ''"
+          >Nivelar</button>
+        </div>
+        <input
+          id="cargo-tilt"
+          type="range"
+          :min="-MAX_TILT"
+          :max="MAX_TILT"
+          step="1"
+          :value="tilt"
+          :aria-valuetext="tiltText"
+          @input="emit('update:tilt', Number($event.target.value))"
+          class="w-full accent-teal-400 cursor-ew-resize touch-none"
+          :class="layout.isTouch ? 'h-8' : 'h-5'"
+        />
+        <div class="flex justify-between text-[10px] text-slate-500">
+          <span :class="{ 'text-teal-300 font-semibold': tilt < 0 }">Alta en popa</span>
+          <span :class="{ 'text-teal-300 font-semibold': tilt > 0 }">Alta en proa</span>
+        </div>
+      </div>
+
       <p v-if="!store.volumenEsReal" class="text-[11px] text-amber-300">⚠ El volumen del pozo es aproximado: este valor también.</p>
-      <p v-else-if="!layout.isShort && !layout.isPhone" class="text-[10px] text-slate-500">Carga pareja y horizontal.</p>
+      <p v-else-if="!layout.isShort && !layout.isPhone" class="text-[10px] text-slate-500">{{ tilt ? 'Superficie plana, sin escora.' : 'Carga pareja y horizontal.' }}</p>
 
       <button
         type="button"
@@ -79,7 +117,8 @@
         <Table2 class="w-3.5 h-3.5 text-teal-300" />
         Tabla de calibración
       </button>
-    </template>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -89,17 +128,19 @@ import { X, Table2 } from 'lucide-vue-next'
 import { useEditorStore } from '../stores/editorStore'
 import { layout } from '../services/layout'
 import { formatDecimal } from '../services/decimal'
-import { volumeBelow, verticalRange, convertLevel } from '../services/nivel'
+import { volumeBelow, cargoVolume, verticalRange, convertLevel, MAX_TILT } from '../services/nivel'
 import DecimalInput from './DecimalInput.vue'
 import VerticalSlider from './VerticalSlider.vue'
 
 const props = defineProps({
   // Sólido del pozo ({ positions, index }) o null mientras no esté calculado
   geometry: { type: Object, default: null },
-  // Altura de la carga sobre el fondo, en metros; null = lleno
-  modelValue: { type: Number, default: null }
+  // Altura del punto más alto de la carga sobre el fondo, en metros; null = lleno
+  modelValue: { type: Number, default: null },
+  // Inclinación en grados: negativa, alta en popa; positiva, alta en proa
+  tilt: { type: Number, default: 0 }
 })
-const emit = defineEmits(['update:modelValue', 'close', 'table'])
+const emit = defineEmits(['update:modelValue', 'update:tilt', 'close', 'table'])
 
 const store = useEditorStore()
 
@@ -133,11 +174,15 @@ const height = computed(() => Math.min(props.modelValue ?? depth.value, depth.va
 const round = (v) => Math.round(v * 100) / 100
 const shown = computed(() => round(convertLevel(height.value, reference.value, depth.value)))
 
-const volume = computed(() => props.geometry ? volumeBelow(props.geometry, range.value.min + height.value) : 0)
+const volume = computed(() => props.geometry ? cargoVolume(props.geometry, range.value.min + height.value, props.tilt) : 0)
 const full = computed(() => props.geometry ? volumeBelow(props.geometry, range.value.max) : 0)
 const share = computed(() => full.value > 0 ? Math.round(volume.value / full.value * 100) : 0)
 const tons = computed(() => volume.value * store.densidadEstiba / 1000)
 const valueText = computed(() => `${formatDecimal(shown.value)} m, ${volume.value.toFixed(2)} metros cúbicos`)
+
+const tiltText = computed(() => props.tilt === 0
+  ? 'Carga nivelada'
+  : `${Math.abs(props.tilt)} grados, más alta en ${props.tilt < 0 ? 'popa' : 'proa'}`)
 
 function onInput(value) {
   emit('update:modelValue', convertLevel(value, reference.value, depth.value))
